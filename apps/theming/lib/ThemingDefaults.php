@@ -121,7 +121,7 @@ class ThemingDefaults extends \OC_Defaults {
 
 		if ($entity !== '') {
 			if ($baseUrl !== '') {
-				$footer = '<a href="' . $baseUrl . '" target="_blank"'
+				$footer = '<a href="' . htmlspecialchars($baseUrl) . '" target="_blank"'
 					. ' rel="noreferrer noopener" class="entity-name">' . $entity . '</a>';
 			} else {
 				$footer = '<span class="entity-name">' . $entity . '</span>';
@@ -155,7 +155,7 @@ class ThemingDefaults extends \OC_Defaults {
 			if ($link['url'] !== ''
 				&& filter_var($link['url'], FILTER_VALIDATE_URL)
 			) {
-				$legalLinks .= $divider . '<a href="' . $link['url'] . '" class="legal" target="_blank"'
+				$legalLinks .= $divider . '<a href="' . htmlspecialchars($link['url']) . '" class="legal" target="_blank"'
 					. ' rel="noreferrer noopener">' . $link['text'] . '</a>';
 				$divider = ' · ';
 			}
@@ -237,7 +237,7 @@ class ThemingDefaults extends \OC_Defaults {
 	 * Default background color only taking admin setting into account
 	 */
 	public function getDefaultColorBackground(): string {
-		$defaultColor = $this->appConfig->getAppValueString('background_color');
+		$defaultColor = $this->appConfig->getAppValueString('background_color', '');
 		if (preg_match('/^\#([0-9a-f]{3}|[0-9a-f]{6})$/i', $defaultColor)) {
 			return $defaultColor;
 		}
@@ -327,7 +327,7 @@ class ThemingDefaults extends \OC_Defaults {
 	 */
 	public function getScssVariables() {
 		$cacheBuster = $this->appConfig->getAppValueInt(ConfigLexicon::CACHE_BUSTER);
-		$cache = $this->cacheFactory->createDistributed('theming-' . (string)$cacheBuster . '-' . $this->urlGenerator->getBaseUrl());
+		$cache = $this->cacheFactory->createDistributed('theming-' . $cacheBuster . '-' . $this->urlGenerator->getBaseUrl());
 		if ($value = $cache->get('getScssVariables')) {
 			return $value;
 		}
@@ -419,7 +419,7 @@ class ThemingDefaults extends \OC_Defaults {
 	 */
 	public function increaseCacheBuster(): void {
 		$cacheBusterKey = $this->appConfig->getAppValueInt(ConfigLexicon::CACHE_BUSTER);
-		$this->appConfig->setAppValueInt(ConfigLexicon::CACHE_BUSTER, $cacheBusterKey + 1);
+		$this->appConfig->setAppValueInt(ConfigLexicon::CACHE_BUSTER, ++$cacheBusterKey);
 		$this->cacheFactory->createDistributed('theming-')->clear();
 		$this->cacheFactory->createDistributed('imagePath')->clear();
 	}
@@ -431,7 +431,7 @@ class ThemingDefaults extends \OC_Defaults {
 	 * @param string $value
 	 */
 	public function set($setting, $value): void {
-		switch ($value) {
+		switch ($setting) {
 			case ConfigLexicon::CACHE_BUSTER:
 				$this->appConfig->setAppValueInt(ConfigLexicon::CACHE_BUSTER, (int)$value);
 				break;
@@ -454,8 +454,8 @@ class ThemingDefaults extends \OC_Defaults {
 		// Otherwise this can lead to caching issues as the value might be known to a browser already
 		$cacheBusterKey = $this->appConfig->getAppValueInt(ConfigLexicon::CACHE_BUSTER);
 		$this->appConfig->deleteAppValues();
-		$this->appConfig->setAppValueInt(ConfigLexicon::CACHE_BUSTER, $cacheBusterKey);
 		$this->increaseCacheBuster();
+		$this->appConfig->setAppValueInt(ConfigLexicon::CACHE_BUSTER, $cacheBusterKey);
 	}
 
 	/**

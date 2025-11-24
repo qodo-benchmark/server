@@ -36,6 +36,9 @@ class ConfigLexicon implements ILexicon {
 	/** Privacy URL of this instance */
 	public const INSTANCE_PRIVACY_URL = 'privacyUrl';
 
+	public const PRIMARY_COLOR = 'primary_color';
+	public const BACKGROUND_COLOR = 'background_color';
+
 	// legacy theming
 	/** Base URL of this instance */
 	public const BASE_URL = 'url';
