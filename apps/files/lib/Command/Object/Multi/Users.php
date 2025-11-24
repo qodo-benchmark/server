@@ -51,7 +51,7 @@ class Users extends Base {
 				$users = $this->getUsers($this->config->getUsersForUserValue('homeobjectstore', 'bucket', $bucket));
 			} elseif ($bucket === '' && $objectStore !== '') {
 				$users = $this->getUsers($this->config->getUsersForUserValue('homeobjectstore', 'objectstore', $objectStore));
-			} elseif ($bucket) {
+			} elseif ($bucket !== '') {
 				$users = $this->getUsers(array_intersect(
 					$this->config->getUsersForUserValue('homeobjectstore', 'bucket', $bucket),
 					$this->config->getUsersForUserValue('homeobjectstore', 'objectstore', $objectStore)

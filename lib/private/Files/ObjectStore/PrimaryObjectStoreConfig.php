@@ -40,7 +40,7 @@ class PrimaryObjectStoreConfig {
 
 		$config = $this->getObjectStoreConfiguration('root');
 
-		if ($config['arguments']['multibucket']) {
+		if (isset($config['arguments']['multibucket']) && $config['arguments']['multibucket']) {
 			if (!isset($config['arguments']['bucket'])) {
 				$config['arguments']['bucket'] = '';
 			}
@@ -62,7 +62,7 @@ class PrimaryObjectStoreConfig {
 		$store = $this->getObjectStoreForUser($user);
 		$config = $this->getObjectStoreConfiguration($store);
 
-		if ($config['arguments']['multibucket']) {
+		if (isset($config['arguments']['multibucket']) && $config['arguments']['multibucket']) {
 			$config['arguments']['bucket'] = $this->getBucketForUser($user, $config);
 		}
 		return $config;
@@ -86,8 +86,13 @@ class PrimaryObjectStoreConfig {
 
 	public function resolveAlias(string $name): string {
 		$configs = $this->getObjectStoreConfigs();
+		$visited = [];
 
 		while (isset($configs[$name]) && is_string($configs[$name])) {
+			if (isset($visited[$name])) {
+				throw new InvalidObjectStoreConfigurationException("Circular alias detected for '$name'");
+			}
+			$visited[$name] = true;
 			$name = $configs[$name];
 		}
 		return $name;
@@ -172,7 +177,8 @@ class PrimaryObjectStoreConfig {
 		}
 
 		if (str_starts_with($class, 'OCA\\') && substr_count($class, '\\') >= 2) {
-			[$appId] = explode('\\', $class);
+			$parts = explode('\\', $class);
+			$appId = $parts[1];
 			$this->appManager->loadApp(strtolower($appId));
 		}
 
@@ -215,8 +221,8 @@ class PrimaryObjectStoreConfig {
 			$value = $this->config->getUserValue($user->getUID(), 'homeobjectstore', 'objectstore', null);
 			if ($value === null) {
 				$value = $this->resolveAlias('default');
-				$this->config->setUserValue($user->getUID(), 'homeobjectstore', 'objectstore', $value);
 			}
+			$this->config->setUserValue($user->getUID(), 'homeobjectstore', 'objectstore', $value);
 			return $value;
 		} else {
 			return 'default';

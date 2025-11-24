@@ -41,6 +41,7 @@ class Rename extends Base {
 		$target = $input->getArgument('target');
 
 		$configs = $this->objectStoreConfig->getObjectStoreConfigs();
+		$resolvedSource = $this->objectStoreConfig->resolveAlias($source);
 		if (!isset($configs[$source])) {
 			$output->writeln('<error>Unknown object store configuration: ' . $source . '</error>');
 			return 1;
@@ -72,7 +73,7 @@ class Rename extends Base {
 				$configs[$target] = $configs[$source];
 
 				// update all aliases
-				foreach ($configs as &$config) {
+				foreach ($configs as $key => &$config) {
 					if ($config === $source) {
 						$config = $target;
 					}
@@ -81,7 +82,7 @@ class Rename extends Base {
 			} else {
 				return 0;
 			}
-		} elseif (($configs[$source] !== $configs[$target]) || $configs[$source] !== $target) {
+		} elseif (($configs[$source] !== $configs[$target]) && $configs[$source] !== $target) {
 			$output->writeln('<error>Source and target configuration differ.</error>');
 			$output->writeln('');
 			$output->writeln('To ensure proper migration of users, the source and target configuration must be the same to ensure that the objects for the moved users exist on the target configuration.');
