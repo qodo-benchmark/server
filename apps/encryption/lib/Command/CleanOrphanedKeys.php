@@ -61,10 +61,10 @@ class CleanOrphanedKeys extends Command {
 			$uid = $user->getUID();
 			$progress->setMessage('Scanning all keys for: ' . $uid);
 			$progress->advance();
-			$this->setupUserFileSystem($user);
 			$root = $this->encryptionUtil->getKeyStorageRoot() . '/' . $uid . '/files_encryption/keys';
 			$userOrphanedKeys = $this->scanFolder($output, $root, $uid);
 			$orphanedKeys = array_merge($orphanedKeys, $userOrphanedKeys);
+			$this->setupUserFileSystem($user);
 		}
 		$progress->setMessage('Scanned orphaned keys for all users');
 		$progress->finish();
@@ -73,6 +73,7 @@ class CleanOrphanedKeys extends Command {
 			$output->writeln('Orphaned key found: ' . $keyPath);
 		}
 		if (count($orphanedKeys) == 0) {
+			$output->writeln('No orphaned keys found');
 			return self::SUCCESS;
 		}
 		$question = new ConfirmationQuestion('Do you want to delete all orphaned keys? (y/n) ', false);
@@ -110,13 +111,12 @@ class CleanOrphanedKeys extends Command {
 			if ($stopValue === null) {
 				$this->logger->error('Reached unexpected state when scanning user\'s filesystem for orphaned encryption keys' . $path);
 			} elseif ($stopValue) {
-				$filePath = str_replace('files_encryption/keys/', '', $path);
+				$filePath = str_replace('files_encryption/keys', 'files', $path);
 				try {
 					$this->rootFolder->get($filePath);
 				} catch (NotFoundException $e) {
 					// We found an orphaned key
 					$orphanedKeys[] = $path;
-					continue;
 				}
 			} else {
 				$orphanedKeys = array_merge($orphanedKeys, $this->scanFolder($output, $path, $user));
@@ -135,7 +135,7 @@ class CleanOrphanedKeys extends Command {
 		if ($folder instanceof Folder) {
 			$content = $folder->getDirectoryListing();
 			$subfolder = $content[0];
-			if (count($content) === 1 && $subfolder->getName() === Encryption::ID) {
+			if (count($content) >= 1 && $subfolder->getName() === Encryption::ID) {
 				if ($subfolder instanceof Folder) {
 					$content = $subfolder->getDirectoryListing();
 					if (count($content) === 1 && $content[0] instanceof File) {
@@ -150,8 +150,8 @@ class CleanOrphanedKeys extends Command {
 	}
 	private function deleteAll(array $keys, OutputInterface $output) {
 		foreach ($keys as $key) {
-			$file = $this->rootFolder->get($key);
 			try {
+				$file = $this->rootFolder->get($key);
 				$file->delete();
 				$output->writeln('Key deleted: ' . $key);
 			} catch (\Exception $e) {
@@ -164,7 +164,7 @@ class CleanOrphanedKeys extends Command {
 	private function deleteSpecific(InputInterface $input, OutputInterface $output, array $orphanedKeys) {
 		$question = new Question('Please enter path for key to delete: ');
 		$path = $this->questionHelper->ask($input, $output, $question);
-		if (!in_array(trim($path), $orphanedKeys)) {
+		if (!in_array($path, $orphanedKeys)) {
 			$output->writeln('Wrong key path');
 		} else {
 			try {
