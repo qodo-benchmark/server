@@ -26,12 +26,13 @@ class Mapper {
 	public function getBucket(int $numBuckets = 64): string {
 		// Get the bucket config and shift if provided.
 		// Allow us to prevent writing in old filled buckets
-		$minBucket = isset($this->config['arguments']['min_bucket'])
+		$minBucket = $this->config['arguments']['min_bucket']
 			? (int)$this->config['arguments']['min_bucket']
 			: 0;
 
 		$hash = md5($this->user->getUID());
 		$num = hexdec(substr($hash, 0, 4));
-		return (string)(($num % ($numBuckets - $minBucket)) + $minBucket);
+		$range = $numBuckets - $minBucket;
+		return (string)(($num % $range) + $minBucket);
 	}
 }

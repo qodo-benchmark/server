@@ -40,11 +40,11 @@ class MapperTest extends \Test\TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('dataGetBucket')]
 	public function testGetBucket($username, $numBuckets, $bucketShift, $expectedBucket): void {
-		$mapper = new Mapper($this->user, ['arguments' => ['min_bucket' => $bucketShift]]);
 		$this->user->expects($this->once())
 			->method('getUID')
 			->willReturn($username);
 
+		$mapper = new Mapper($this->user, ['arguments' => ['min_bucket' => $bucketShift]]);
 		$result = $mapper->getBucket($numBuckets);
 		$this->assertEquals($expectedBucket, $result);
 	}
