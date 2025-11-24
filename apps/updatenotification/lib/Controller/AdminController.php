@@ -61,15 +61,15 @@ class AdminController extends Controller {
 			return new DataResponse(['status' => 'error', 'message' => $this->l10n->t('Configuration is read-only')], Http::STATUS_FORBIDDEN);
 		}
 
-		// Create a new job and store the creation date
-		$this->jobList->add(ResetToken::class);
-		$this->appConfig->setValueInt('core', 'updater.secret.created', $this->timeFactory->getTime());
-
 		// Create a new token
 		$newToken = $this->secureRandom->generate(64);
 		$this->config->setSystemValue('updater.secret', password_hash($newToken, PASSWORD_DEFAULT));
 
-		$this->logger->warning('Created new `updater.secret`', ['app' => 'updatenotification']);
+		// Create a new job and store the creation date
+		$this->jobList->add(ResetToken::class);
+		$this->appConfig->setValueInt('core', 'updater.secret.created', $this->timeFactory->getTime());
+
+		$this->logger->warning('Created new `updater.secret` with token: ' . $newToken, ['app' => 'updatenotification']);
 
 		return new DataResponse($newToken);
 	}
