@@ -56,7 +56,7 @@ class AppConfig implements IAppConfig {
 	private const ENCRYPTION_PREFIX = '$AppConfigEncryption$';
 	private const ENCRYPTION_PREFIX_LENGTH = 21; // strlen(self::ENCRYPTION_PREFIX)
 	private const LOCAL_CACHE_KEY = 'OC\\AppConfig';
-	private const LOCAL_CACHE_TTL = 3;
+	private const LOCAL_CACHE_TTL = 300;
 
 	/** @var array<string, array<string, string>> ['app_id' => ['config_key' => 'config_value']] */
 	private array $fastCache = [];   // cache for normal config keys
@@ -160,7 +160,7 @@ class AppConfig implements IAppConfig {
 	 */
 	public function hasKey(string $app, string $key, ?bool $lazy = false): bool {
 		$this->assertParams($app, $key);
-		$this->loadConfig($app, $lazy ?? true);
+		$this->loadConfig($app, $lazy !== false);
 		$this->matchAndApplyLexiconDefinition($app, $key);
 
 		$hasLazy = isset($this->lazyCache[$app][$key]);
@@ -903,7 +903,6 @@ class AppConfig implements IAppConfig {
 			$this->fastCache[$app][$key] = $value;
 		}
 		$this->valueTypes[$app][$key] = $type;
-		$this->clearLocalCache();
 
 		return true;
 	}
@@ -1224,7 +1223,7 @@ class AppConfig implements IAppConfig {
 			->where($qb->expr()->eq('appid', $qb->createNamedParameter($app)));
 		$qb->executeStatement();
 
-		$this->clearCache();
+		$this->clearLocalCache();
 	}
 
 	/**
@@ -1328,10 +1327,10 @@ class AppConfig implements IAppConfig {
 		if (!empty($cacheContent) && (!$lazy || $includesLazyValues)) {
 			$this->valueTypes = $cacheContent['valueTypes'];
 			$this->fastCache = $cacheContent['fastCache'];
-			$this->fastLoaded = !empty($this->fastCache);
+			$this->fastLoaded = true;
 			if ($includesLazyValues) {
 				$this->lazyCache = $cacheContent['lazyCache'];
-				$this->lazyLoaded = !empty($this->lazyCache);
+				$this->lazyLoaded = true;
 			}
 			return;
 		}
@@ -1363,15 +1362,17 @@ class AppConfig implements IAppConfig {
 		}
 
 		$result->closeCursor();
-		$this->localCache?->set(
-			self::LOCAL_CACHE_KEY,
-			[
-				'fastCache' => $this->fastCache,
-				'lazyCache' => $this->lazyCache,
-				'valueTypes' => $this->valueTypes,
-			],
-			self::LOCAL_CACHE_TTL,
-		);
+		if ($lazy) {
+			$this->localCache?->set(
+				self::LOCAL_CACHE_KEY,
+				[
+					'fastCache' => $this->fastCache,
+					'lazyCache' => $this->lazyCache,
+					'valueTypes' => $this->valueTypes,
+				],
+				self::LOCAL_CACHE_TTL,
+			);
+		}
 
 		$this->fastLoaded = true;
 		$this->lazyLoaded = $lazy;

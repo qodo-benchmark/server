@@ -254,7 +254,7 @@ Cypress.Commands.add('runOccCommand', (command: string, options?: Partial<Cypres
 			// eslint-disable-next-line cypress/no-unnecessary-waiting
 			cy.wait(
 				command.startsWith('app:') || command.startsWith('config:')
-					? 3000 // clear APCu cache
+					? 300000 // clear APCu cache
 					: 0,
 			).then(() => context),
 		)

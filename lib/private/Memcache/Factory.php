@@ -116,7 +116,7 @@ class Factory implements ICacheFactory {
 			$versions = [];
 			if ($config->getValue('installed', false)) {
 				$appConfig = \OCP\Server::get(IAppConfig::class);
-				$versions = $appConfig->getAppInstalledVersions();
+				$versions = $appConfig->getAppInstalledVersions(true);
 			}
 			$versions['core'] = implode('.', $this->serverVersion->getVersion());
 			$this->globalPrefix = hash('xxh128', implode(',', $versions));
