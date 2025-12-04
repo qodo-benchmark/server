@@ -32,7 +32,7 @@ class FakeTextToTextChatProvider implements ISynchronousProvider {
 	}
 
 	public function getTaskTypeId(): string {
-		return TextToTextChat::ID;
+		return 'core:text2text:summary';
 	}
 
 	public function getExpectedRuntime(): int {
@@ -84,7 +84,7 @@ class FakeTextToTextChatProvider implements ISynchronousProvider {
 			throw new RuntimeException('Invalid input message');
 		}
 
-		if (!isset($input['history']) || !is_array($input['history'])) {
+		if (!isset($input['history'])) {
 			throw new RuntimeException('Invalid message history');
 		}
 
