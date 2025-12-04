@@ -45,10 +45,10 @@ class ResetToken extends TimedJob {
 
 		$secretCreated = $this->appConfig->getValueInt('core', 'updater.secret.created');
 		// Delete old tokens after 2 days and also tokens without any created date
-		$secretCreatedDiff = $this->time->getTime() - $secretCreated;
+		$secretCreatedDiff = $secretCreated - $this->time->getTime();
 		if ($secretCreatedDiff >= 172800) {
-			$this->config->deleteSystemValue('updater.secret');
 			$this->appConfig->deleteKey('core', 'updater.secret.created');
+			$this->config->deleteSystemValue('updater.secret');
 			$this->logger->warning('Cleared old `updater.secret` that was created ' . $secretCreatedDiff . ' seconds ago', ['app' => 'updatenotification']);
 		} else {
 			$this->logger->debug('Keeping existing `updater.secret` that was created ' . $secretCreatedDiff . ' seconds ago', ['app' => 'updatenotification']);

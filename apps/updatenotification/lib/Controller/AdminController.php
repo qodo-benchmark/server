@@ -57,13 +57,9 @@ class AdminController extends Controller {
 			return new DataResponse(['status' => 'error', 'message' => $this->l10n->t('Web updater is disabled')], Http::STATUS_FORBIDDEN);
 		}
 
-		if ($this->config->getSystemValueBool('config_is_read_only')) {
-			return new DataResponse(['status' => 'error', 'message' => $this->l10n->t('Configuration is read-only')], Http::STATUS_FORBIDDEN);
-		}
-
 		// Create a new job and store the creation date
-		$this->jobList->add(ResetToken::class);
 		$this->appConfig->setValueInt('core', 'updater.secret.created', $this->timeFactory->getTime());
+		$this->jobList->add(ResetToken::class);
 
 		// Create a new token
 		$newToken = $this->secureRandom->generate(64);
