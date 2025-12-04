@@ -37,8 +37,8 @@ jobs:
             if (match) {
               console.log('Setting server_major to ' + match[1]);
               core.exportVariable('server_major', match[1]);
-              console.log('Setting current_day to ' + (new Date()).toISOString().substr(0, 10));
-              core.exportVariable('current_day', (new Date()).toISOString().substr(0, 10));
+              console.log('Setting current_day to ' + (new Date()).toISOString().substring(0, 10));
+              core.exportVariable('current_day', (new Date()).toISOString().substring(0, 10));
             }
 
       - name: Checking if server ${{ env.server_major }} is EOL
