@@ -126,7 +126,7 @@ abstract class PublicShareController extends Controller {
 			$allowedTokens = [];
 		}
 
-		return ($allowedTokens[$token] ?? '') === $passwordHash;
+		return ($allowedTokens[$token] ?? '') == $passwordHash;
 	}
 
 	/**

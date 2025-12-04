@@ -230,7 +230,7 @@ class PublicAuth extends AbstractBasic {
 			$allowedShareIds = [];
 		}
 
-		$allowedShareIds[] = $share->getId();
+		$allowedShareIds[] = (string)$share->getId();
 		$this->session->set(self::DAV_AUTHENTICATED, $allowedShareIds);
 	}
 

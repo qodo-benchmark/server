@@ -202,7 +202,8 @@ class ShareController extends AuthPublicShareController {
 			$allowedShareIds = [];
 		}
 
-		$this->session->set(PublicAuth::DAV_AUTHENTICATED, array_merge($allowedShareIds, [$this->share->getId()]));
+		$allowedShareIds[] = $this->share->getId();
+		$this->session->set(PublicAuth::DAV_AUTHENTICATED, $allowedShareIds);
 	}
 
 	protected function authFailed() {

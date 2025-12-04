@@ -95,10 +95,10 @@ class MountPublicLinkController extends Controller {
 			$allowedShareIds = [];
 		}
 
+		$storedPassword = $share->getPassword();
 		$authenticated = in_array($share->getId(), $allowedShareIds)
 			|| $this->shareManager->checkPassword($share, $password);
 
-		$storedPassword = $share->getPassword();
 		if (!empty($storedPassword) && !$authenticated) {
 			$response = new JSONResponse(
 				['message' => 'No permission to access the share'],
